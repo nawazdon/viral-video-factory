@@ -49,3 +49,57 @@ jobs:
           name: urdu-story-short
           path: output/
           if-no-files-found: error
+name: Build Daily Urdu Story Short
+
+on:
+  workflow_dispatch:
+    inputs:
+      category:
+        description: "Video ki qisam"
+        type: choice
+        default: auto
+        options: [auto, islamic, moral, history, mystery, facts]
+      topic:
+        description: "Apna topic (khali chhor sakte hain)"
+        type: string
+        required: false
+  schedule:
+    - cron: "17 4 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install FFmpeg and Urdu fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core fonts-dejavu-core libfribidi0
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+      - name: Generate Urdu video
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          VIDEO_CATEGORY: ${{ inputs.category }}
+          VIDEO_TOPIC: ${{ inputs.topic }}
+        run: python app.py
+      - name: Upload generated video and assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: urdu-story-short-${{ github.run_number }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 7
