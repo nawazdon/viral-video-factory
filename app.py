@@ -1,3 +1,4 @@
+
 import os
 import re
 import json
@@ -28,14 +29,11 @@ PEXELS_CREDITS = []
 
 def clean(s):
     return re.sub(
-        r"\s+", " ",
+        r"\s+",
+        " ",
         html.unescape(re.sub("<[^>]+>", " ", s or ""))
     ).strip()
 
-
-# --------------------------------
-# TRENDING TOPIC RESEARCH
-# --------------------------------
 
 def collect_items():
     found = []
@@ -45,9 +43,7 @@ def collect_items():
 
     feeds.extend([
         "https://news.google.com/rss/search?q=technology+science+trending&hl=en-PK&gl=PK&ceid=PK:en",
-        "https://news.google.com/rss/search?q=viral+interesting+world+news&hl=en-IN&gl=IN&ceid=IN:en",
-        "https://news.google.com/rss/search?q=latest+artificial+intelligence&hl=en&gl=US&ceid=US:en",
-        "https://news.google.com/rss/search?q=latest+science+discoveries&hl=en&gl=US&ceid=US:en"
+        "https://news.google.com/rss/search?q=interesting+world+news&hl=en-IN&gl=IN&ceid=IN:en",
     ])
 
     headers = {
@@ -86,66 +82,54 @@ def collect_items():
                         "url": link
                     })
 
-        except Exception as error:
-            print("RSS warning:", error)
+        except Exception as ex:
+            print("RSS warning:", ex)
 
     if found:
-        print("RSS topics collected:", len(found))
+        print(f"Collected {len(found)} RSS headlines.")
 
         return found[:int(CFG.get("max_topics", 12))]
 
-    print(
-        "WARNING: RSS unavailable. "
-        "Using educational backup topics, not live trends."
-    )
+    print("RSS unavailable. Using backup topics.")
 
     return [
         {
             "title": "How artificial intelligence works",
-            "summary": "Educational explanation of everyday AI applications.",
+            "summary": "Educational AI explainer.",
             "url": ""
         },
         {
-            "title": "Amazing facts about space",
-            "summary": "Educational astronomy and universe explainer.",
+            "title": "Why the night sky changes",
+            "summary": "Astronomy explainer.",
             "url": ""
         },
         {
-            "title": "How plants make their own food",
-            "summary": "Science explanation of photosynthesis.",
+            "title": "How plants make their food",
+            "summary": "Photosynthesis explainer.",
             "url": ""
         },
         {
-            "title": "Amazing facts about the ocean",
-            "summary": "Educational marine science explainer.",
+            "title": "Why oceans matter",
+            "summary": "Nature and climate explainer.",
             "url": ""
         },
         {
-            "title": "Technology inventions changing the future",
-            "summary": "Educational technology explainer.",
+            "title": "How satellites work",
+            "summary": "Technology explainer.",
             "url": ""
         },
         {
-            "title": "Why some animals glow in the dark",
-            "summary": "Educational biology explainer.",
+            "title": "Animals that glow in darkness",
+            "summary": "Biology explainer.",
             "url": ""
         },
         {
             "title": "How the internet works",
-            "summary": "Educational explanation of internet technology.",
-            "url": ""
-        },
-        {
-            "title": "Amazing facts about nature",
-            "summary": "Educational nature and wildlife explainer.",
+            "summary": "Internet technology explainer.",
             "url": ""
         }
-    ][:int(CFG.get("max_topics", 12))]
+    ]
 
-
-# --------------------------------
-# GROQ AI SCRIPT GENERATOR
-# --------------------------------
 
 def groq_json(items):
 
@@ -157,73 +141,39 @@ def groq_json(items):
     url = "https://api.groq.com/openai/v1/chat/completions"
 
     prompt = f"""
-You are a professional viral short-video producer.
+You are an AI viral short video producer.
 
-Create one engaging YouTube Shorts and Instagram Reels
-video for a general audience.
+Research the supplied RSS topics and select one
+interesting topic for a YouTube Shorts and Instagram Reel.
 
-NICHE:
-Mixed viral topics including technology, science,
-interesting facts, nature, world discoveries,
-history, culture and useful knowledge.
+Create a highly engaging Urdu/Hindi video.
 
-LANGUAGE:
-Simple conversational Hindi and Urdu.
-Write narration in Devanagari script.
+Use simple conversational Urdu/Hindi.
+Use Devanagari script with common English terms.
 
-Choose the most interesting topic from the supplied
-research candidates.
+Do not invent facts, statistics or dates.
 
-If the source is an evergreen backup topic,
-do not pretend it is breaking news.
-
-Never invent statistics, dates, quotes or facts.
-
-Create:
-- Powerful opening hook
-- Interesting storytelling
-- Four short scenes
-- Strong ending
-- Video title
-- Description
-- Relevant hashtags
-
-Avoid misinformation, dangerous instructions,
-medical advice and financial advice.
-
-Return ONLY valid JSON:
+Return valid JSON only with this structure:
 
 {{
- "topic":"selected topic",
- "hook":"opening hook",
- "title":"video title",
- "scenes":[
-   {{
-    "narration":"scene narration",
-    "visual_query":"English visual keywords"
-   }},
-   {{
-    "narration":"scene narration",
-    "visual_query":"English visual keywords"
-   }},
-   {{
-    "narration":"scene narration",
-    "visual_query":"English visual keywords"
-   }},
-   {{
-    "narration":"scene narration",
-    "visual_query":"English visual keywords"
-   }}
+ "topic": "topic",
+ "hook": "strong opening",
+ "title": "short title",
+ "scenes": [
+  {{"narration":"short narration", "visual_query":"visual keywords"}},
+  {{"narration":"short narration", "visual_query":"visual keywords"}},
+  {{"narration":"short narration", "visual_query":"visual keywords"}},
+  {{"narration":"short narration", "visual_query":"visual keywords"}}
  ],
- "ending":"closing narration",
- "description":"video description",
- "hashtags":["#Shorts","#Viral"],
- "verification_note":"facts to verify before publishing"
+ "ending": "closing line",
+ "description": "video description",
+ "hashtags": ["#Shorts", "#Viral"],
+ "verification_note": "facts to verify"
 }}
 
-Target duration: {CFG.get("duration_seconds", 45)} seconds.
+Target duration: {CFG.get("duration_seconds", 35)} seconds.
 
-Research candidates:
+RSS topics:
 {json.dumps(items, ensure_ascii=False)}
 """
 
@@ -262,10 +212,6 @@ Research candidates:
     return json.loads(content)
 
 
-# --------------------------------
-# OPTIONAL PEXELS VIDEO FOOTAGE
-# --------------------------------
-
 def get_pexels_clip(query, index):
 
     if not PEXELS_KEY:
@@ -289,20 +235,17 @@ def get_pexels_clip(query, index):
 
         videos = response.json().get("videos", [])
 
-        if not videos:
-            return None
-
         random.shuffle(videos)
 
         for video in videos:
 
             files = sorted(
                 video.get("video_files", []),
-                key=lambda item: (
-                    item.get("width", 0) < 480,
+                key=lambda x: (
+                    x.get("width", 0) < 480,
                     abs(
-                        item.get("width", 0) /
-                        max(item.get("height", 1), 1)
+                        x.get("width", 0) /
+                        max(x.get("height", 1), 1)
                         - 9 / 16
                     )
                 )
@@ -312,7 +255,7 @@ def get_pexels_clip(query, index):
 
                 if file.get("link") and file.get("width", 0) >= 360:
 
-                    destination = OUT / f"clip_{index}.mp4"
+                    dest = OUT / f"clip_{index}.mp4"
 
                     data = requests.get(
                         file["link"],
@@ -320,14 +263,12 @@ def get_pexels_clip(query, index):
                     )
 
                     data.raise_for_status()
-
-                    destination.write_bytes(data.content)
+                    dest.write_bytes(data.content)
 
                     PEXELS_CREDITS.append(
                         "Video by " +
                         video.get("user", {}).get(
-                            "name",
-                            "Pexels contributor"
+                            "name", "Pexels contributor"
                         ) +
                         " — " +
                         video.get(
@@ -336,7 +277,7 @@ def get_pexels_clip(query, index):
                         )
                     )
 
-                    return destination
+                    return dest
 
     except Exception as error:
         print("Pexels fallback:", error)
@@ -344,33 +285,68 @@ def get_pexels_clip(query, index):
     return None
 
 
-# --------------------------------
-# AI VOICE GENERATION
-# --------------------------------
+# IMPROVED VOICE GENERATOR
 
 async def make_voice(text, path):
 
-    voice = CFG.get(
-        "voice",
-        "hi-IN-MadhurNeural"
+    voices = [
+        CFG.get("voice", "hi-IN-MadhurNeural"),
+        "hi-IN-SwaraNeural",
+        "ur-PK-AsadNeural",
+        "ur-PK-UzmaNeural"
+    ]
+
+    last_error = None
+
+    for voice in voices:
+
+        for attempt in range(4):
+
+            try:
+
+                print(
+                    f"Generating voice: {voice} "
+                    f"Attempt: {attempt + 1}"
+                )
+
+                communicate = edge_tts.Communicate(
+                    text,
+                    voice,
+                    rate="+5%"
+                )
+
+                await communicate.save(str(path))
+
+                if (
+                    path.exists()
+                    and path.stat().st_size > 1000
+                ):
+                    print("Voice generated successfully!")
+                    return
+
+                raise RuntimeError("Voice file is empty.")
+
+            except Exception as error:
+
+                last_error = error
+
+                print("TTS error:", error)
+
+                await asyncio.sleep(
+                    3 * (attempt + 1)
+                )
+
+        print("Trying next voice...")
+
+    raise RuntimeError(
+        f"All TTS attempts failed: {last_error}"
     )
 
-    communicate = edge_tts.Communicate(
-        text,
-        voice
-    )
 
-    await communicate.save(str(path))
-
-
-# --------------------------------
-# TEXT AND VIDEO HELPERS
-# --------------------------------
-
-def esc_draw(text):
+def esc_draw(s):
 
     return (
-        text.replace("\\", "\\\\")
+        s.replace("\\", "\\\\")
         .replace(":", "\\:")
         .replace("'", "\\'")
         .replace("%", "\\%")
@@ -378,129 +354,99 @@ def esc_draw(text):
     )
 
 
-def make_card(text, idx, duration):
+def make_card(text, idx, total, duration):
 
-    output = OUT / f"scene_{idx}.mp4"
+    out = OUT / f"scene_{idx}.mp4"
 
     safe = esc_draw(text)
 
-    font = (
-        "/usr/share/fonts/truetype/noto/"
-        "NotoSansDevanagari-Regular.ttf"
-    )
+    font = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf"
 
-    video_filter = (
+    vf = (
         "scale=1080:1920:force_original_aspect_ratio=increase,"
         "crop=1080:1920,setsar=1,"
-        "drawbox=x=55:y=240:w=970:h=1440:"
-        "color=0x101820@0.82:t=fill,"
-        f"drawtext=fontfile={font}:"
-        "text='VIRAL EXPLAINER':"
-        "fontcolor=0x65E6B5:fontsize=42:x=80:y=330,"
-        f"drawtext=fontfile={font}:"
-        f"text='{safe}':"
-        "fontcolor=white:fontsize=54:line_spacing=22:"
+        "drawbox=x=55:y=240:w=970:h=1440:color=0x101820@0.82:t=fill,"
+        f"drawtext=fontfile={font}:text='VIRAL EXPLAINER':fontcolor=0x65E6B5:fontsize=42:x=80:y=330,"
+        f"drawtext=fontfile={font}:text='{safe}':fontcolor=white:fontsize=54:line_spacing=22:"
         "x=90:y=(h-text_h)/2:box=0"
     )
 
     subprocess.run(
         [
-            "ffmpeg",
-            "-y",
+            "ffmpeg", "-y",
             "-f", "lavfi",
             "-i", "color=c=#07110f:s=1080x1920:r=25",
             "-t", str(duration),
-            "-vf", video_filter,
+            "-vf", vf,
             "-an",
             "-c:v", "libx264",
             "-pix_fmt", "yuv420p",
-            str(output)
+            str(out)
         ],
         check=True,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.PIPE
     )
 
-    return output
+    return out
 
 
 def make_footage_scene(clip, idx, duration, caption):
 
-    output = OUT / f"scene_{idx}.mp4"
+    out = OUT / f"scene_{idx}.mp4"
 
-    font = (
-        "/usr/share/fonts/truetype/noto/"
-        "NotoSansDevanagari-Regular.ttf"
-    )
+    font = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf"
 
     safe = esc_draw(caption)
 
-    video_filter = (
+    vf = (
         "scale=1080:1920:force_original_aspect_ratio=increase,"
         "crop=1080:1920,setsar=1,"
-        "drawbox=x=0:y=1350:w=1080:h=570:"
-        "color=black@0.58:t=fill,"
-        f"drawtext=fontfile={font}:"
-        f"text='{safe}':"
-        "fontcolor=white:fontsize=48:"
+        "drawbox=x=0:y=1350:w=1080:h=570:color=black@0.58:t=fill,"
+        f"drawtext=fontfile={font}:text='{safe}':fontcolor=white:fontsize=48:"
         "line_spacing=16:x=70:y=1460"
     )
 
     subprocess.run(
         [
-            "ffmpeg",
-            "-y",
+            "ffmpeg", "-y",
             "-stream_loop", "-1",
             "-i", str(clip),
             "-t", str(duration),
-            "-vf", video_filter,
+            "-vf", vf,
             "-an",
             "-c:v", "libx264",
             "-preset", "veryfast",
             "-pix_fmt", "yuv420p",
-            str(output)
+            str(out)
         ],
         check=True,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.PIPE
     )
 
-    return output
+    return out
 
 
 def srt_time(seconds):
 
-    milliseconds = int(seconds * 1000)
+    ms = int(seconds * 1000)
 
-    hours = milliseconds // 3600000
-    milliseconds %= 3600000
+    h = ms // 3600000
+    ms %= 3600000
 
-    minutes = milliseconds // 60000
-    milliseconds %= 60000
+    m = ms // 60000
+    ms %= 60000
 
-    secs = milliseconds // 1000
-    milliseconds %= 1000
+    s = ms // 1000
+    ms %= 1000
 
-    return (
-        f"{hours:02}:"
-        f"{minutes:02}:"
-        f"{secs:02},"
-        f"{milliseconds:03}"
-    )
+    return f"{h:02}:{m:02}:{s:02},{ms:03}"
 
-
-# --------------------------------
-# MAIN VIDEO GENERATOR
-# --------------------------------
 
 def main():
 
     print("Starting Viral Video Factory...")
-
-    if not GROQ_KEY:
-        raise RuntimeError(
-            "GROQ_API_KEY is missing."
-        )
 
     items = collect_items()
 
@@ -508,24 +454,15 @@ def main():
 
     story = groq_json(items)
 
-    source_mode = (
-        "live_rss"
-        if any(item.get("url") for item in items)
-        else "evergreen_backup"
-    )
-
-    script_data = {
-        "created_utc": datetime.now(
-            timezone.utc
-        ).isoformat(),
-        "sources": items,
-        "source_mode": source_mode,
-        "story": story
-    }
-
     (OUT / "script.json").write_text(
         json.dumps(
-            script_data,
+            {
+                "created_utc": datetime.now(
+                    timezone.utc
+                ).isoformat(),
+                "sources": items,
+                "story": story
+            },
             ensure_ascii=False,
             indent=2
         ),
@@ -535,23 +472,18 @@ def main():
     scenes = story.get("scenes", [])[:6]
 
     if not scenes:
-        raise RuntimeError(
-            "AI returned no scenes."
-        )
+        raise RuntimeError("AI returned no scenes.")
 
     narrations = (
         [story.get("hook", "")]
-        + [
-            scene.get("narration", "")
-            for scene in scenes
-        ]
+        + [s.get("narration", "") for s in scenes]
         + [story.get("ending", "")]
     )
 
     narrations = [
-        text.strip()
-        for text in narrations
-        if text and text.strip()
+        x.strip()
+        for x in narrations
+        if x and x.strip()
     ]
 
     full_text = " ".join(narrations)
@@ -560,24 +492,16 @@ def main():
 
     print("Generating AI voice...")
 
-    asyncio.run(
-        make_voice(full_text, voice)
-    )
+    asyncio.run(make_voice(full_text, voice))
 
     captions = (
         [story.get("hook", story.get("title", ""))]
-        + [
-            scene.get("narration", "")
-            for scene in scenes
-        ]
+        + [s.get("narration", "") for s in scenes]
     )
 
     queries = [
-        scene.get(
-            "visual_query",
-            "technology abstract"
-        )
-        for scene in scenes
+        s.get("visual_query", "technology abstract")
+        for s in scenes
     ]
 
     probe = subprocess.run(
@@ -598,40 +522,31 @@ def main():
         float(probe.stdout.strip())
     )
 
-    segment_duration = (
-        total / max(1, len(captions))
-    )
+    seg_dur = total / max(1, len(captions))
 
     rendered = []
 
-    print("Rendering video scenes...")
+    print("Creating video scenes...")
 
-    for index, caption in enumerate(captions):
+    for i, cap in enumerate(captions):
 
-        clip = None
-
-        if index > 0 and queries:
-
-            query = queries[
-                min(
-                    max(index - 1, 0),
-                    len(queries) - 1
-                )
-            ]
-
-            clip = get_pexels_clip(
-                query,
-                index
+        clip = (
+            get_pexels_clip(
+                queries[min(max(i - 1, 0), len(queries) - 1)],
+                i
             )
+            if i > 0 and queries
+            else None
+        )
 
         if clip:
 
             rendered.append(
                 make_footage_scene(
                     clip,
-                    index,
-                    segment_duration,
-                    caption
+                    i,
+                    seg_dur,
+                    cap
                 )
             )
 
@@ -639,9 +554,10 @@ def main():
 
             rendered.append(
                 make_card(
-                    caption,
-                    index,
-                    segment_duration
+                    cap,
+                    i,
+                    len(captions),
+                    seg_dur
                 )
             )
 
@@ -649,8 +565,8 @@ def main():
 
     concat.write_text(
         "".join(
-            f"file '{path.as_posix()}'\n"
-            for path in rendered
+            f"file '{p.as_posix()}'\n"
+            for p in rendered
         ),
         encoding="utf-8"
     )
@@ -659,8 +575,7 @@ def main():
 
     subprocess.run(
         [
-            "ffmpeg",
-            "-y",
+            "ffmpeg", "-y",
             "-f", "concat",
             "-safe", "0",
             "-i", str(concat),
@@ -677,8 +592,7 @@ def main():
 
     subprocess.run(
         [
-            "ffmpeg",
-            "-y",
+            "ffmpeg", "-y",
             "-i", str(silent),
             "-i", str(voice),
             "-map", "0:v:0",
@@ -695,72 +609,54 @@ def main():
         stderr=subprocess.PIPE
     )
 
-    # Generate subtitles
+    words = narrations
 
     weights = [
-        max(1, len(text))
-        for text in narrations
+        max(1, len(x))
+        for x in words
     ]
 
+    t = 0.0
     lines = []
-    current_time = 0.0
 
-    for index, (text, weight) in enumerate(
-        zip(narrations, weights),
+    for i, (word, weight) in enumerate(
+        zip(words, weights),
         1
     ):
 
-        duration = (
-            total * weight / sum(weights)
-        )
+        d = total * weight / sum(weights)
 
         lines.extend([
-            str(index),
-            (
-                f"{srt_time(current_time)} --> "
-                f"{srt_time(min(total, current_time + duration))}"
-            ),
-            text,
+            str(i),
+            f"{srt_time(t)} --> {srt_time(min(total, t + d))}",
+            word,
             ""
         ])
 
-        current_time += duration
+        t += d
 
     (OUT / "captions.srt").write_text(
         "\n".join(lines),
         encoding="utf-8"
     )
 
-    # Publishing information
-
-    publishing = (
+    (OUT / "publishing.txt").write_text(
         f"TITLE: {story.get('title', '')}\n\n"
         f"DESCRIPTION: {story.get('description', '')}\n\n"
         f"HASHTAGS: {' '.join(story.get('hashtags', []))}\n\n"
         f"VERIFY BEFORE PUBLISHING: "
         f"{story.get('verification_note', 'Check primary sources.')}\n\n"
-        f"RESEARCH MODE: {source_mode}\n\n"
         "STOCK FOOTAGE: Pexels\n"
+        "https://www.pexels.com/\n\n"
         + (
             "\n".join(PEXELS_CREDITS)
             if PEXELS_CREDITS
             else "No Pexels clips used."
-        )
-        + "\n"
-    )
-
-    (OUT / "publishing.txt").write_text(
-        publishing,
+        ),
         encoding="utf-8"
     )
 
-    print("--------------------------------")
-    print("VIDEO GENERATION SUCCESSFUL")
-    print("Video:", final)
-    print("Research mode:", source_mode)
-    print("Subtitles:", OUT / "captions.srt")
-    print("Publishing:", OUT / "publishing.txt")
-    print("--------------------------------")
+    print("SUCCESS! VIDEO GENERATED:", final)
 
 
 if __name__ == "__main__":
