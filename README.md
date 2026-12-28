@@ -29,3 +29,6 @@ Never put API keys directly in `config.json` or source code.
 - No Pinterest API or Pinterest scraping is used.
 - Edge TTS is an online service. Retries and Urdu voice failover are enabled, but temporary service outages can still fail a run.
 - Caption timing is approximate; review the result before publishing.
+
+## Images
+Add the `PIXABAY_API_KEY` secret (free key: https://pixabay.com/api/docs/). Pexels is optional, for existing keys only.
