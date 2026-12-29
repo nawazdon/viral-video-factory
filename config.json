@@ -19,5 +19,48 @@
     "https://news.google.com/rss?hl=en-PK&gl=PK&ceid=PK:en",
     "https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en",
     "https://news.google.com/rss?hl=en-US&gl=US:en"
+  ],
+  "caption_size": 42,
+  "elevenlabs_voice_id": "",
+  "categories": {
+    "islamic": "اسلامی واقعہ (a story from the Quran)",
+    "moral": "an original Urdu moral story with characters, clearly fiction",
+    "history": "a well documented event from world history",
+    "mystery": "a real mystery, separating facts from theories",
+    "facts": "science, space or nature facts"
+  },
+  "quran_stories": [
+    {
+      "topic": "اصحابِ کہف",
+      "reference": "سورۃ الکہف، آیات 9 تا 26"
+    },
+    {
+      "topic": "حضرت یونس علیہ السلام اور مچھلی",
+      "reference": "سورۃ الصافات، آیات 139 تا 148"
+    },
+    {
+      "topic": "حضرت نوح علیہ السلام کی کشتی",
+      "reference": "سورۃ ہود، آیات 25 تا 48"
+    },
+    {
+      "topic": "اصحابِ فیل",
+      "reference": "سورۃ الفیل"
+    },
+    {
+      "topic": "حضرت موسیٰ علیہ السلام اور حضرت خضر",
+      "reference": "سورۃ الکہف، آیات 60 تا 82"
+    },
+    {
+      "topic": "حضرت سلیمان علیہ السلام اور چیونٹی",
+      "reference": "سورۃ النمل، آیات 18 تا 19"
+    },
+    {
+      "topic": "باغ والوں کا واقعہ",
+      "reference": "سورۃ القلم، آیات 17 تا 33"
+    },
+    {
+      "topic": "حضرت یوسف علیہ السلام کا خواب اور کنواں",
+      "reference": "سورۃ یوسف، آیات 4 تا 20"
+    }
   ]
 }
